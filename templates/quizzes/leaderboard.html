@@ -1,0 +1,28 @@
+﻿{% extends 'base.html' %}
+{% block title %}Leaderboard: {{ quiz.title }}{% endblock %}
+{% block content %}
+<div class="top-bar">
+    <div>
+        <h1 class="page-title">Leaderboard</h1>
+        <p class="page-subtitle">{{ quiz.title }}</p>
+    </div>
+    <a href="{% url 'quizzes:detail' quiz_id=quiz.id %}" class="btn btn-secondary">Back to Quiz</a>
+</div>
+<div class="card">
+    {% for attempt in attempts %}
+    <div class="leaderboard-row">
+        <span class="leaderboard-rank {% if forloop.counter == 1 %}gold{% elif forloop.counter == 2 %}silver{% elif forloop.counter == 3 %}bronze{% endif %}">{{ forloop.counter }}</span>
+        <div style="flex:1"><strong>{{ attempt.user.name|default:attempt.user.email }}</strong></div>
+        <div style="text-align:right">
+            <span class="font-bold">{{ attempt.percentage|floatformat:1 }}%</span><br>
+            <span class="text-xs text-muted">{{ attempt.total_score }}/{{ attempt.max_score }}</span>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <div class="empty-state-icon">T</div>
+        <h3 class="empty-state-title">No attempts yet</h3>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

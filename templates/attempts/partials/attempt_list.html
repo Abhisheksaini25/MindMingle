@@ -1,0 +1,33 @@
+{% if attempts %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Quiz</th>
+                <th>Score</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in attempts %}
+            <tr>
+                <td><strong>{{ a.quiz_title }}</strong></td>
+                <td>{{ a.percentage|floatformat:1 }}% <span class="text-muted text-xs">({{ a.total_score|floatformat:1 }}/{{ a.max_score|floatformat:1 }})</span></td>
+                <td>{% if a.status == 'completed' %}<span class="card-badge badge-success">Completed</span>{% elif a.status == 'in_progress' %}<span class="card-badge badge-warning">In Progress</span>{% else %}<span class="card-badge badge-danger">{{ a.get_status_display }}</span>{% endif %}</td>
+                <td class="text-sm text-muted">{{ a.started_at|date:"M d, Y H:i" }}</td>
+                <td>{% if a.status == 'completed' %}<a href="{% url 'attempts:result' attempt_id=a.id %}" class="btn btn-ghost btn-sm">View</a>{% elif a.status == 'in_progress' %}<a href="{% url 'attempts:attempt_page' attempt_id=a.id %}" class="btn btn-primary btn-sm">Resume</a>{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-state-icon">N</div>
+    <h3 class="empty-state-title">No attempts yet</h3>
+    <p class="empty-state-desc">Take a quiz to see your history here.</p>
+    <a href="{% url 'quizzes:explore' %}" class="btn btn-primary">Explore Quizzes</a>
+</div>
+{% endif %}

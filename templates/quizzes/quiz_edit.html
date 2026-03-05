@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Edit: {{ quiz.title }}{% endblock %}
+{% block content %}
+<div class="top-bar">
+    <div>
+        <h1 class="page-title">✏️ {{ quiz.title }}</h1>
+        <p class="page-subtitle">Add sections and questions to your quiz</p>
+    </div>
+    <div class="top-bar-actions">
+        <a href="{% url 'quizzes:detail' quiz_id=quiz.id %}" class="btn btn-secondary">👁 Preview</a>
+    </div>
+</div>
+
+<!-- Quiz Settings (collapsible) -->
+<details class="card mb-6">
+    <summary class="card-title" style="cursor:pointer;padding:4px 0">⚙️ Quiz Settings</summary>
+    <form method="post" class="mt-4">
+        {% csrf_token %}
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Title</label>
+                <input type="text" name="title" class="form-input" value="{{ quiz.title }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Subject</label>
+                <input type="text" name="subject" class="form-input" value="{{ quiz.subject }}">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-textarea">{{ quiz.description }}</textarea>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Tags</label>
+            <input type="text" name="tags" class="form-input" value="{{ quiz.tags|join:', ' }}">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-checkbox">
+                    <input type="checkbox" name="is_public" {% if quiz.is_public %}checked{% endif %}>
+                    Public
+                </label>
+            </div>
+            <div class="form-group">
+                <label class="form-checkbox">
+                    <input type="checkbox" name="allow_revisit" {% if quiz.navigation_rules.allow_revisit %}checked{% endif %}>
+                    Allow Revisit
+                </label>
+            </div>
+            <div class="form-group">
+                <label class="form-checkbox">
+                    <input type="checkbox" name="lock_next_section" {% if quiz.navigation_rules.lock_next_section %}checked{% endif %}>
+                    Lock Sections
+                </label>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-secondary btn-sm">💾 Save Settings</button>
+    </form>
+</details>
+
+<!-- Sections -->
+<div id="sections-container">
+    {% include 'quizzes/partials/sections_list.html' %}
+</div>
+
+<!-- Add Section Form -->
+<div class="card mt-4">
+    <h3 class="card-title mb-4">➕ Add New Section</h3>
+    <form hx-post="{% url 'quizzes:add_section' quiz_id=quiz.id %}" hx-target="#sections-container" hx-swap="innerHTML">
+        {% csrf_token %}
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Section Name</label>
+                <input type="text" name="section_name" class="form-input" placeholder="e.g. Mathematics" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Timer (min, 0=none)</label>
+                <input type="number" name="section_timer" class="form-input" value="0" min="0">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Passing %</label>
+                <input type="number" name="passing_percentage" class="form-input" value="0" min="0" max="100">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Add Section</button>
+    </form>
+</div>
+{% endblock %}

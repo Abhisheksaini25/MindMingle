@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="top-bar">
+    <div>
+        <h1 class="page-title">My Profile</h1>
+        <p class="page-subtitle">Manage your account settings</p>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    <div class="card" id="profile-card">
+        {% include 'accounts/partials/profile_card.html' %}
+    </div>
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Quick Stats</h3>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="stat-card">
+                <div class="stat-icon purple">📚</div>
+                <div>
+                    <div class="stat-label">Member Since</div>
+                    <div class="stat-value text-sm">{{ profile.created_at|date:"M d, Y" }}</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">🎯</div>
+                <div>
+                    <div class="stat-label">Role</div>
+                    <div class="stat-value text-sm">{{ profile.get_role_display }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

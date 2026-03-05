@@ -1,0 +1,38 @@
+{% if quizzes %}
+<div class="grid grid-3">
+    {% for quiz in quizzes %}
+    <a href="{% url 'quizzes:detail' quiz_id=quiz.id %}" class="quiz-card" style="text-decoration:none">
+        <div class="quiz-card-header">
+            <h3 class="quiz-card-title">{{ quiz.title }}</h3>
+            {% if quiz.is_public %}
+            <span class="card-badge badge-success">Public</span>
+            {% else %}
+            <span class="card-badge badge-warning">Private</span>
+            {% endif %}
+        </div>
+        {% if quiz.subject %}
+        <div class="quiz-card-subject">📖 {{ quiz.subject }}</div>
+        {% endif %}
+        {% if quiz.tags %}
+        <div class="quiz-tags">
+            {% for tag in quiz.tags %}
+            <span class="quiz-tag">{{ tag }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <p class="quiz-card-desc">{{ quiz.description|default:"No description" }}</p>
+        <div class="quiz-card-meta">
+            <span>📝 {{ quiz.total_questions|default:"0" }} questions</span>
+            <span>⭐ {{ quiz.max_score|default:"0" }} marks</span>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-state-icon">🔍</div>
+    <h3 class="empty-state-title">No quizzes found</h3>
+    <p class="empty-state-desc">Try adjusting your search or be the first to create a quiz!</p>
+    <a href="{% url 'quizzes:create' %}" class="btn btn-primary">Create a Quiz</a>
+</div>
+{% endif %}

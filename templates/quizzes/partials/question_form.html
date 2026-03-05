@@ -1,0 +1,29 @@
+{% if question_type == 'mcq' or question_type == 'msq' %}
+<div class="form-row">
+    <div class="form-group"><label class="form-label">Option A</label><input type="text" name="option_0"
+            class="form-input" placeholder="Option A"></div>
+    <div class="form-group"><label class="form-label">Option B</label><input type="text" name="option_1"
+            class="form-input" placeholder="Option B"></div>
+</div>
+<div class="form-row">
+    <div class="form-group"><label class="form-label">Option C</label><input type="text" name="option_2"
+            class="form-input" placeholder="Option C"></div>
+    <div class="form-group"><label class="form-label">Option D</label><input type="text" name="option_3"
+            class="form-input" placeholder="Option D"></div>
+</div>
+<input type="hidden" name="option_count" value="4">
+{% endif %}
+
+<div class="form-group">
+    <label class="form-label">Correct Answer</label>
+    {% if question_type == 'msq' %}
+    <input type="text" name="correct_answer" class="form-input" placeholder="Comma-separated correct options">
+    <p class="form-hint">e.g. Option A, Option C</p>
+    {% elif question_type == 'integer' %}
+    <input type="number" name="correct_answer" class="form-input" placeholder="e.g. 42">
+    {% elif question_type == 'short' %}
+    <input type="text" name="correct_answer" class="form-input" placeholder="1-2 word answer">
+    {% else %}
+    <input type="text" name="correct_answer" class="form-input" placeholder="e.g. Option A">
+    {% endif %}
+</div>

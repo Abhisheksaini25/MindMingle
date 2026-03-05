@@ -1,0 +1,21 @@
+{% for section in palette %}
+<div style="margin-bottom:16px">
+    <div class="nav-section-title">{{ section.name }}</div>
+    <div class="question-palette">
+        {% for q in section.questions %}
+        <button
+            class="palette-btn {% if q.is_answered %}answered{% endif %} {% if q.is_bookmarked %}bookmarked{% endif %} {% if q.section_index == attempt.current_section and q.index == attempt.current_question %}active{% endif %} {% if section.submitted %}submitted{% endif %}"
+            hx-get="{% url 'attempts:navigate' attempt_id=attempt.id section_index=q.section_index question_index=q.index %}"
+            hx-target="#question-area" hx-swap="innerHTML" {% if section.submitted %}disabled{% endif %}>
+            {{ q.index|add:1 }}
+        </button>
+        {% endfor %}
+    </div>
+</div>
+{% endfor %}
+<div class="palette-legend mt-4">
+    <span><span class="dot unanswered"></span> Unanswered</span>
+    <span><span class="dot answered"></span> Answered</span>
+    <span><span class="dot bookmarked"></span> Bookmarked</span>
+    <span><span class="dot current"></span> Current</span>
+</div>

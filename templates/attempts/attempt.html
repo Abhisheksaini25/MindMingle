@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Quiz - {{ quiz.title }}{% endblock %}
+{% block body_attrs %}data-attempt-id="{{ attempt.id }}" id="quiz-area"{% endblock %}
+
+{% block body %}
+{% if timer_config.quiz_timer %}
+<div class="timer-bar">
+    <div class="timer-display" id="timer-display">Loading...</div>
+    <div class="flex gap-3 items-center">
+        <span class="text-sm text-muted">{{ quiz.title }}</span>
+        <form method="post" action="{% url 'attempts:submit_quiz' attempt_id=attempt.id %}" onsubmit="return confirm('Submit the entire quiz?')">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-sm">Submit Quiz</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<div class="app-layout">
+    <aside class="sidebar" style="padding-top:{% if timer_config.quiz_timer %}60px{% else %}24px{% endif %}">
+        <div class="sidebar-header">
+            <h3 style="font-size:.95rem;font-weight:600">Question Palette</h3>
+        </div>
+        <div style="padding:16px" id="palette-container">
+            {% include 'attempts/partials/question_palette.html' %}
+        </div>
+        <div class="sidebar-footer">
+            <form method="post" action="{% url 'attempts:submit_quiz' attempt_id=attempt.id %}" onsubmit="return confirm('Submit the entire quiz? This cannot be undone.')">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger w-full">Submit Quiz</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main-content" style="padding-top:{% if timer_config.quiz_timer %}80px{% else %}32px{% endif %}">
+        <div class="mb-6">
+            <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+            <p class="progress-text" id="progress-text">Section {{ current_section_index|add:1 }} of {{ quiz.sections|length }}</p>
+        </div>
+
+        <div id="question-area">
+            {% include 'attempts/partials/question_display.html' %}
+        </div>
+    </main>
+</div>
+
+<script src="{% static 'js/timer.js' %}"></script>
+<script src="{% static 'js/anticheat.js' %}"></script>
+{% if timer_config.quiz_timer %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var timer = new QuizTimer({
+        displayId: 'timer-display',
+        totalSeconds: {{ timer_config.quiz_timer }} * 60,
+        serverStartTime: '{{ attempt.started_at|date:"c" }}',
+        onExpire: function() { document.querySelector('form[action*="submit"]').submit(); }
+    });
+    timer.start();
+});
+</script>
+{% endif %}
+{% endblock %}

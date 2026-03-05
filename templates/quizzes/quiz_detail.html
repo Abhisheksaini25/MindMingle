@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}{{ quiz.title }}{% endblock %}
+{% block content %}
+<div class="top-bar">
+    <div>
+        <h1 class="page-title">{{ quiz.title }}</h1>
+        <p class="page-subtitle">{{ quiz.subject }}</p>
+    </div>
+    <div class="top-bar-actions">
+        {% if is_owner %}
+        <a href="{% url 'quizzes:edit' quiz_id=quiz.id %}" class="btn btn-secondary">Edit</a>
+        {% endif %}
+        <a href="{% url 'attempts:start' quiz_id=quiz.id %}" class="btn btn-primary btn-lg">Start Quiz</a>
+    </div>
+</div>
+
+<div class="grid grid-3 mb-6">
+    <div class="stat-card">
+        <div class="stat-icon purple">Q</div>
+        <div><div class="stat-value">{{ stats.total_questions }}</div><div class="stat-label">Questions</div></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green">S</div>
+        <div><div class="stat-value">{{ stats.max_score }}</div><div class="stat-label">Total Marks</div></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon cyan">P</div>
+        <div><div class="stat-value">{{ quiz.sections|length }}</div><div class="stat-label">Sections</div></div>
+    </div>
+</div>
+
+{% if quiz.description %}
+<div class="card mb-6"><p>{{ quiz.description }}</p></div>
+{% endif %}
+
+{% if quiz.tags %}
+<div class="quiz-tags mb-6">{% for tag in quiz.tags %}<span class="quiz-tag">{{ tag }}</span>{% endfor %}</div>
+{% endif %}
+
+{% for section in quiz.sections %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h3 class="card-title">{{ section.name }}</h3>
+        <span class="card-badge badge-primary">{{ section.questions|length }} questions</span>
+    </div>
+    {% if section.passing_percentage %}<p class="text-sm text-muted mb-4">Passing: {{ section.passing_percentage }}%</p>{% endif %}
+    {% for q in section.questions %}
+    <div class="question-item">
+        <span class="question-item-number">{{ forloop.counter }}</span>
+        <div class="question-item-content">
+            <div class="question-item-text">{{ q.question_text }}</div>
+            <div class="question-item-meta"><span class="card-badge badge-primary" style="font-size:.68rem">{{ q.type|upper }}</span> &middot; {{ q.marks }} marks</div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endfor %}
+
+{% if quiz.is_public %}
+<div class="mt-6 flex gap-3">
+    <a href="{% url 'quizzes:leaderboard' quiz_id=quiz.id %}" class="btn btn-secondary">Leaderboard</a>
+    <form method="post" action="{% url 'quizzes:clone' quiz_id=quiz.id %}">{% csrf_token %}<button type="submit" class="btn btn-ghost">Clone Quiz</button></form>
+</div>
+{% endif %}
+{% endblock %}

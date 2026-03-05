@@ -1,0 +1,108 @@
+{% for section in quiz.sections %}
+{% with section_index=forloop.counter0 %}
+<div class="section-builder">
+    <div class="section-header">
+        <h3>📄 {{ section.name|default:"Untitled Section" }}
+            <span class="card-badge badge-primary">{{ section.questions|length }} Q</span>
+        </h3>
+        <div class="flex gap-2">
+            {% if section.passing_percentage %}
+            <span class="text-xs text-muted">Pass: {{ section.passing_percentage }}%</span>
+            {% endif %}
+            <form hx-post="{% url 'quizzes:remove_section' quiz_id=quiz.id section_index=section_index %}"
+                hx-target="#sections-container" hx-swap="innerHTML" hx-confirm="Remove this section?">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--danger)">🗑</button>
+            </form>
+        </div>
+    </div>
+    <div class="section-body">
+        <!-- Questions list -->
+        <div id="questions-{{ section_index }}">
+            {% include 'quizzes/partials/questions_list.html' with section=section section_index=section_index %}
+        </div>
+
+        <!-- Add Question Form -->
+        <div class="card mt-4" style="background:var(--bg)">
+            <h4 style="font-size:.9rem;font-weight:600;margin-bottom:12px">➕ Add Question</h4>
+            <form hx-post="{% url 'quizzes:add_question' quiz_id=quiz.id section_index=section_index %}"
+                hx-target="#questions-{{ section_index }}" hx-swap="innerHTML">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label">Type</label>
+                    <select name="type" class="form-select" id="qtype-{{ section_index }}"
+                        onchange="toggleOptions(this, {{ section_index }})">
+                        {% for val, label in question_types %}
+                        <option value="{{ val }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Question Text</label>
+                    <textarea name="question_text" class="form-textarea" style="min-height:70px" required
+                        placeholder="Enter your question..."></textarea>
+                </div>
+                <div id="options-area-{{ section_index }}">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Option A</label>
+                            <input type="text" name="option_0" class="form-input" placeholder="Option A">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Option B</label>
+                            <input type="text" name="option_1" class="form-input" placeholder="Option B">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Option C</label>
+                            <input type="text" name="option_2" class="form-input" placeholder="Option C">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Option D</label>
+                            <input type="text" name="option_3" class="form-input" placeholder="Option D">
+                        </div>
+                    </div>
+                    <input type="hidden" name="option_count" value="4">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Correct Answer</label>
+                    <input type="text" name="correct_answer" class="form-input" placeholder="e.g. Option A" required>
+                    <p class="form-hint">For MSQ: comma-separated values. For Integer: number. For Short: 1-2 words.</p>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Marks</label>
+                        <input type="number" name="marks" class="form-input" value="1" min="0" step="0.5">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Negative Marks</label>
+                        <input type="number" name="negative_marks" class="form-input" value="0" min="0" step="0.25">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Explanation (optional)</label>
+                    <textarea name="explanation" class="form-textarea" style="min-height:50px"
+                        placeholder="Explain the answer..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-success btn-sm">✓ Add Question</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endwith %}
+{% empty %}
+<div class="empty-state" style="padding:40px">
+    <div class="empty-state-icon">📝</div>
+    <h3 class="empty-state-title">No sections yet</h3>
+    <p class="empty-state-desc">Add a section below to start adding questions.</p>
+</div>
+{% endfor %}
+
+<script>
+    function toggleOptions(sel, idx) {
+        const area = document.getElementById('options-area-' + idx);
+        if (!area) return;
+        area.style.display = (sel.value === 'mcq' || sel.value === 'msq') ? 'block' : 'none';
+    }
+</script>

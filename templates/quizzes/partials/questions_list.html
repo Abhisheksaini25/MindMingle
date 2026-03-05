@@ -1,0 +1,21 @@
+{% for question in section.questions %}
+<div class="question-item">
+    <span class="question-item-number">{{ forloop.counter }}</span>
+    <div class="question-item-content">
+        <div class="question-item-text">{{ question.question_text|truncatewords:30 }}</div>
+        <div class="question-item-meta">
+            <span class="card-badge badge-primary" style="font-size:.68rem">{{ question.type|upper }}</span>
+            · {{ question.marks }} marks
+            {% if question.negative_marks %} · -{{ question.negative_marks }} neg{% endif %}
+        </div>
+    </div>
+    <form
+        hx-post="{% url 'quizzes:remove_question' quiz_id=quiz.id section_index=section_index question_index=forloop.counter0 %}"
+        hx-target="closest #questions-{{ section_index }}" hx-swap="innerHTML" hx-confirm="Remove this question?">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--danger)">✕</button>
+    </form>
+</div>
+{% empty %}
+<p class="text-muted text-sm" style="padding:8px 0">No questions in this section yet.</p>
+{% endfor %}

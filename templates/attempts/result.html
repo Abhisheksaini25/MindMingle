@@ -1,0 +1,76 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+{% block title %}Results - {{ attempt.quiz_title }}{% endblock %}
+{% block content %}
+<div class="top-bar">
+    <div>
+        <h1 class="page-title">Quiz Results</h1>
+        <p class="page-subtitle">{{ attempt.quiz_title }}</p>
+    </div>
+    <div class="top-bar-actions">
+        <a href="{% url 'ai_engine:insights' attempt_id=attempt.id %}" class="btn btn-primary">AI Insights</a>
+        <a href="{% url 'quizzes:explore' %}" class="btn btn-secondary">Back</a>
+    </div>
+</div>
+
+<div class="grid grid-4 mb-6">
+    <div class="stat-card">
+        <div class="stat-icon {% if attempt.percentage >= 70 %}green{% elif attempt.percentage >= 40 %}amber{% else %}purple{% endif %}">%</div>
+        <div>
+            <div class="stat-value">{{ attempt.percentage|floatformat:1 }}%</div>
+            <div class="stat-label">Score</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon purple">M</div>
+        <div>
+            <div class="stat-value">{{ attempt.total_score|floatformat:1 }}/{{ attempt.max_score|floatformat:1 }}</div>
+            <div class="stat-label">Marks</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon cyan">T</div>
+        <div>
+            <div class="stat-value">{% widthratio attempt.duration_seconds 60 1 %}m</div>
+            <div class="stat-label">Time Taken</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon amber">!</div>
+        <div>
+            <div class="stat-value">{{ attempt.focus_loss_count }}</div>
+            <div class="stat-label">Tab Switches</div>
+        </div>
+    </div>
+</div>
+
+{% for section in results %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h3 class="card-title">{{ section.name }}</h3>
+        <div class="flex gap-3 items-center">
+            <span class="font-bold">{{ section.score|floatformat:1 }}/{{ section.max_score|floatformat:1 }}</span>
+            {% if section.passed %}<span class="card-badge badge-success">Passed</span>{% else %}<span class="card-badge badge-danger">Failed</span>{% endif %}
+        </div>
+    </div>
+    <div class="progress-bar mb-4"><div class="progress-fill" style="width:{{ section.percentage }}%"></div></div>
+
+    {% for q in section.questions %}
+    <div class="question-item" style="border-color:{% if q.is_correct %}var(--success){% elif q.selected_answer %}var(--danger){% else %}var(--border){% endif %}">
+        <span class="question-item-number" style="{% if q.is_correct %}background:#d1fae5;color:#065f46{% elif q.selected_answer %}background:#fee2e2;color:#991b1b{% endif %}">{{ q.index|add:1 }}</span>
+        <div class="question-item-content">
+            <div class="question-item-text">{{ q.question_text|default:"Question" }}</div>
+            <div class="text-sm mt-2">
+                <span>Your answer: <strong>{{ q.selected_answer|default:"Not answered" }}</strong></span>
+                {% if not q.is_correct %}<br><span style="color:var(--success)">Correct: <strong>{{ q.correct_answer }}</strong></span>{% endif %}
+            </div>
+            {% if q.explanation %}<p class="text-sm text-muted mt-2" style="font-style:italic">{{ q.explanation }}</p>{% endif %}
+        </div>
+        <div style="text-align:right;white-space:nowrap">
+            <span class="font-bold" style="color:{% if q.marks_awarded > 0 %}var(--success){% elif q.marks_awarded < 0 %}var(--danger){% else %}var(--text-muted){% endif %}">{% if q.marks_awarded > 0 %}+{% endif %}{{ q.marks_awarded|floatformat:1 }}</span>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

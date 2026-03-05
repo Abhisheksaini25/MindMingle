@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MindMingle{% endblock %} — AI Quiz Platform</title>
+    <meta name="description" content="{% block meta_desc %}MindMingle: AI-powered quiz platform for learning & assessment{% endblock %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script src="{% static 'js/app.js' %}"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body {% block body_attrs %}{% endblock %}>
+{% block body %}
+<div class="app-layout">
+    <!-- Mobile toggle -->
+    <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+    <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="/" class="sidebar-logo">
+                <span class="logo-icon">🧠</span> MindMingle
+            </a>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Main</div>
+                <a href="{% url 'quizzes:explore' %}" class="nav-link {% if request.resolver_match.url_name == 'explore' %}active{% endif %}">
+                    <span class="nav-icon">🔍</span> Explore Quizzes
+                </a>
+                <a href="{% url 'analytics:dashboard' %}" class="nav-link {% if request.resolver_match.app_name == 'analytics' %}active{% endif %}">
+                    <span class="nav-icon">📊</span> Analytics
+                </a>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">Quizzes</div>
+                <a href="{% url 'quizzes:my_quizzes' %}" class="nav-link {% if request.resolver_match.url_name == 'my_quizzes' %}active{% endif %}">
+                    <span class="nav-icon">📚</span> My Quizzes
+                </a>
+                <a href="{% url 'quizzes:create' %}" class="nav-link {% if request.resolver_match.url_name == 'create' %}active{% endif %}">
+                    <span class="nav-icon">➕</span> Create Quiz
+                </a>
+                <a href="{% url 'ai_engine:generate_form' %}" class="nav-link {% if request.resolver_match.app_name == 'ai_engine' %}active{% endif %}">
+                    <span class="nav-icon">🤖</span> AI Generate
+                </a>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">Account</div>
+                <a href="{% url 'attempts:history' %}" class="nav-link {% if request.resolver_match.url_name == 'history' %}active{% endif %}">
+                    <span class="nav-icon">📝</span> Attempt History
+                </a>
+                <a href="{% url 'accounts:profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+                    <span class="nav-icon">👤</span> Profile
+                </a>
+            </div>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="flex items-center justify-between">
+                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode">
+                    <span id="theme-icon">🌙</span>
+                </button>
+                <a href="{% url 'accounts:logout' %}" class="btn btn-ghost btn-sm">Logout</a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content">
+        {% if messages %}
+        <div id="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}" data-auto-dismiss>{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</div>
+{% endblock %}
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

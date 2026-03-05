@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Analytics{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>{% endblock %}
+{% block content %}
+<div class="top-bar">
+    <div>
+        <h1 class="page-title">📊 Analytics Dashboard</h1>
+        <p class="page-subtitle">Track your learning progress</p>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="grid grid-3 mb-6">
+    <div class="stat-card">
+        <div class="stat-icon purple">📝</div>
+        <div>
+            <div class="stat-value">{{ total_attempts }}</div>
+            <div class="stat-label">Total Attempts</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green">🎯</div>
+        <div>
+            <div class="stat-value">{{ avg_score }}%</div>
+            <div class="stat-label">Avg Score</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon cyan">📚</div>
+        <div>
+            <div class="stat-value">{{ total_quizzes }}</div>
+            <div class="stat-label">Unique Quizzes</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="grid grid-2 mb-6">
+    <div class="card">
+        <div class="chart-container"><canvas id="accuracyChart"></canvas></div>
+    </div>
+    <div class="card">
+        <div class="chart-container"><canvas id="distributionChart"></canvas></div>
+    </div>
+</div>
+<div class="grid grid-2 mb-6">
+    <div class="card">
+        <div class="chart-container"><canvas id="sectionChart"></canvas></div>
+    </div>
+    <div class="card">
+        <div class="chart-container"><canvas id="timeChart"></canvas></div>
+    </div>
+</div>
+
+<!-- AI Insights -->
+{% if recent_insights %}
+<div class="card mb-6">
+    <div class="card-header">
+        <h3 class="card-title">🤖 Latest AI Insights</h3>
+    </div>
+    {% if recent_insights.ai_insights_json.summary %}<p class="mb-4">{{ recent_insights.ai_insights_json.summary }}</p>
+    {% endif %}
+    <div class="grid grid-2">
+        {% if recent_insights.strengths %}<div>
+            <h4 style="color:var(--success);font-size:.9rem;font-weight:600;margin-bottom:8px">💪 Strengths</h4>
+            <p class="text-sm">{{ recent_insights.strengths }}</p>
+        </div>{% endif %}
+        {% if recent_insights.weaknesses %}<div>
+            <h4 style="color:var(--danger);font-size:.9rem;font-weight:600;margin-bottom:8px">📌 Areas to Improve</h4>
+            <p class="text-sm">{{ recent_insights.weaknesses }}</p>
+        </div>{% endif %}
+    </div>
+</div>
+{% endif %}
+
+<script src="{% static 'js/charts.js' %}"></script>
+{% endblock %}

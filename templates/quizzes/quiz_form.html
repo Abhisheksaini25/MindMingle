@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Create Quiz{% endblock %}
+{% block content %}
+<div class="top-bar">
+    <div>
+        <h1 class="page-title">Create New Quiz</h1>
+        <p class="page-subtitle">Set up your quiz details, then add sections and questions</p>
+    </div>
+</div>
+
+<div class="card" style="max-width:720px">
+    <form method="post" action="{% url 'quizzes:create' %}">
+        {% csrf_token %}
+        <div class="form-group">
+            <label class="form-label">Quiz Title</label>
+            <input type="text" name="title" class="form-input" placeholder="e.g. Python Fundamentals" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-textarea"
+                placeholder="Brief description of the quiz..."></textarea>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Subject</label>
+                <input type="text" name="subject" class="form-input" placeholder="e.g. Computer Science">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Tags (comma separated)</label>
+                <input type="text" name="tags" class="form-input" placeholder="python, programming, basics">
+            </div>
+        </div>
+
+        <h3 class="card-title mt-6 mb-4">⏱ Timer Settings</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Quiz Timer (minutes, 0=none)</label>
+                <input type="number" name="quiz_timer" class="form-input" value="0" min="0">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Per-Question Timer (sec, 0=none)</label>
+                <input type="number" name="per_question_timer" class="form-input" value="0" min="0">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-checkbox"><input type="checkbox" name="per_section_timer"> Enable per-section
+                timer</label>
+        </div>
+
+        <h3 class="card-title mt-6 mb-4">🧭 Navigation Rules</h3>
+        <div class="form-group">
+            <label class="form-checkbox"><input type="checkbox" name="allow_revisit" checked> Allow revisiting
+                questions</label>
+        </div>
+        <div class="form-group">
+            <label class="form-checkbox"><input type="checkbox" name="allow_section_switch" checked> Allow section
+                switching</label>
+        </div>
+        <div class="form-group">
+            <label class="form-checkbox"><input type="checkbox" name="lock_next_section"> Lock next section until
+                previous cleared</label>
+        </div>
+
+        <h3 class="card-title mt-6 mb-4">👁 Visibility</h3>
+        <div class="form-group">
+            <label class="form-checkbox"><input type="checkbox" name="is_public"> Make this quiz public</label>
+        </div>
+
+        <div class="mt-6">
+            <button type="submit" class="btn btn-primary btn-lg">Create Quiz & Add Questions →</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

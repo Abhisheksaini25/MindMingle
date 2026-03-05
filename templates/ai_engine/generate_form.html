@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}AI Quiz Generator{% endblock %}
+{% block content %}
+<div class="top-bar">
+    <div>
+        <h1 class="page-title">🤖 AI Quiz Generator</h1>
+        <p class="page-subtitle">Let AI create a quiz for you instantly</p>
+    </div>
+</div>
+
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+<div class="card" style="max-width:720px">
+    <form hx-post="{% url 'ai_engine:generate_quiz' %}" hx-indicator="#gen-loading" hx-target="#gen-result">
+        {% csrf_token %}
+        <div class="form-group">
+            <label class="form-label">Subject / Topic</label>
+            <input type="text" name="subject" class="form-input" placeholder="e.g. Data Structures in Python" required
+                value="{{ form_data.subject|default:'' }}">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Total Questions</label>
+                <input type="number" name="num_questions" class="form-input"
+                    value="{{ form_data.num_questions|default:'10' }}" min="1" max="50">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Difficulty</label>
+                <select name="difficulty" class="form-select">
+                    <option value="easy">Easy</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Sections</label>
+                <input type="number" name="num_sections" class="form-input"
+                    value="{{ form_data.num_sections|default:'1' }}" min="1" max="10">
+            </div>
+        </div>
+
+        <h3 class="card-title mt-6 mb-4">Question Type Breakdown</h3>
+        <div class="form-row">
+            <div class="form-group"><label class="form-label">MCQ Count</label><input type="number" name="num_mcq"
+                    class="form-input" value="{{ form_data.num_mcq|default:'5' }}" min="0"></div>
+            <div class="form-group"><label class="form-label">MSQ Count</label><input type="number" name="num_msq"
+                    class="form-input" value="{{ form_data.num_msq|default:'2' }}" min="0"></div>
+            <div class="form-group"><label class="form-label">Integer Count</label><input type="number"
+                    name="num_integer" class="form-input" value="{{ form_data.num_integer|default:'2' }}" min="0"></div>
+            <div class="form-group"><label class="form-label">Short Answer Count</label><input type="number"
+                    name="num_short" class="form-input" value="{{ form_data.num_short|default:'1' }}" min="0"></div>
+        </div>
+        <p class="form-hint mb-4">If counts don't add up to total, AI will adjust distribution.</p>
+
+        <button type="submit" class="btn btn-primary btn-lg w-full">
+            🧠 Generate Quiz with AI
+        </button>
+        <div id="gen-loading" class="htmx-indicator text-center mt-4">
+            <div class="spinner spinner-lg" style="margin:0 auto"></div>
+            <p class="text-muted mt-4">AI is generating your quiz... This may take 15-30 seconds.</p>
+        </div>
+    </form>
+    <div id="gen-result"></div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}AI Insights{% endblock %}
+{% block content %}
+<div class="top-bar">
+    <div>
+        <h1 class="page-title">🤖 AI Performance Insights</h1>
+        <p class="page-subtitle">{{ attempt.quiz_title }}</p>
+    </div>
+    <a href="{% url 'attempts:result' attempt_id=attempt.id %}" class="btn btn-secondary">← Back to Results</a>
+</div>
+
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+{% if insights %}
+<div class="card mb-6">
+    <div class="card-header">
+        <h3 class="card-title">📊 Performance Summary</h3>
+        {% if insights.ai_insights_json.score_rating %}
+        <span
+            class="card-badge {% if insights.ai_insights_json.score_rating == 'excellent' %}badge-success{% elif insights.ai_insights_json.score_rating == 'good' %}badge-primary{% elif insights.ai_insights_json.score_rating == 'average' %}badge-warning{% else %}badge-danger{% endif %}">
+            {{ insights.ai_insights_json.score_rating|title }}
+        </span>{% endif %}
+    </div>
+    {% if insights.ai_insights_json.summary %}<p style="font-size:1.05rem;line-height:1.7">{{
+        insights.ai_insights_json.summary }}</p>{% endif %}
+</div>
+
+<div class="grid grid-2 mb-6">
+    <div class="card">
+        <h3 class="card-title mb-4" style="color:var(--success)">💪 Strengths</h3>
+        {% if insights.ai_insights_json.strengths %}
+        <ul style="list-style:none;padding:0">
+            {% for s in insights.ai_insights_json.strengths %}<li
+                style="padding:8px 0;border-bottom:1px solid var(--border)">✅ {{ s }}</li>{% endfor %}
+        </ul>
+        {% else %}<p class="text-muted">{{ insights.strengths|default:"No data" }}</p>{% endif %}
+    </div>
+    <div class="card">
+        <h3 class="card-title mb-4" style="color:var(--danger)">📌 Weaknesses</h3>
+        {% if insights.ai_insights_json.weaknesses %}
+        <ul style="list-style:none;padding:0">
+            {% for w in insights.ai_insights_json.weaknesses %}<li
+                style="padding:8px 0;border-bottom:1px solid var(--border)">⚠️ {{ w }}</li>{% endfor %}
+        </ul>
+        {% else %}<p class="text-muted">{{ insights.weaknesses|default:"No data" }}</p>{% endif %}
+    </div>
+</div>
+
+{% if insights.ai_insights_json.recommendations %}
+<div class="card mb-6">
+    <h3 class="card-title mb-4">📚 Recommendations</h3>
+    <ul style="list-style:none;padding:0">
+        {% for r in insights.ai_insights_json.recommendations %}<li
+            style="padding:8px 0;border-bottom:1px solid var(--border)">💡 {{ r }}</li>{% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+{% if insights.ai_insights_json.study_plan %}
+<div class="card">
+    <h3 class="card-title mb-4">📖 Study Plan</h3>
+    <p style="line-height:1.7">{{ insights.ai_insights_json.study_plan }}</p>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

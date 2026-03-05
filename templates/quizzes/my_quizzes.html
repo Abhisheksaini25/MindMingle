@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}My Quizzes{% endblock %}
+{% block content %}
+<div class="top-bar">
+    <div>
+        <h1 class="page-title">My Quizzes</h1>
+        <p class="page-subtitle">Quizzes you've created</p>
+    </div>
+    <div class="top-bar-actions">
+        <a href="{% url 'quizzes:create' %}" class="btn btn-primary">➕ Create Quiz</a>
+    </div>
+</div>
+
+{% if quizzes %}
+<div class="grid grid-3">
+    {% for quiz in quizzes %}
+    <div class="quiz-card">
+        <div class="quiz-card-header">
+            <h3 class="quiz-card-title">{{ quiz.title }}</h3>
+            {% if quiz.is_public %}
+            <span class="card-badge badge-success">Public</span>
+            {% else %}
+            <span class="card-badge badge-warning">Private</span>
+            {% endif %}
+        </div>
+        <p class="quiz-card-desc">{{ quiz.description|default:"No description" }}</p>
+        <div class="quiz-card-meta" style="border:none;padding:0;margin-top:auto">
+            <span>📝 {{ quiz.total_questions }} questions</span>
+        </div>
+        <div class="flex gap-2 mt-4">
+            <a href="{% url 'quizzes:edit' quiz_id=quiz.id %}" class="btn btn-secondary btn-sm">✏️ Edit</a>
+            <a href="{% url 'quizzes:detail' quiz_id=quiz.id %}" class="btn btn-ghost btn-sm">👁 View</a>
+            <form hx-post="{% url 'quizzes:delete' quiz_id=quiz.id %}" hx-target="closest .quiz-card"
+                hx-swap="outerHTML" hx-confirm="Delete this quiz?">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--danger)">🗑</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-state-icon">📚</div>
+    <h3 class="empty-state-title">No quizzes yet</h3>
+    <p class="empty-state-desc">Create your first quiz or use AI to generate one!</p>
+    <div class="flex gap-3" style="justify-content:center">
+        <a href="{% url 'quizzes:create' %}" class="btn btn-primary">Create Manually</a>
+        <a href="{% url 'ai_engine:generate_form' %}" class="btn btn-secondary">🤖 AI Generate</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

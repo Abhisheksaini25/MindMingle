@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Explore Quizzes{% endblock %}
+{% block content %}
+<div class="top-bar">
+    <div>
+        <h1 class="page-title">Explore Quizzes</h1>
+        <p class="page-subtitle">Discover and take quizzes from the community</p>
+    </div>
+    <div class="top-bar-actions">
+        <a href="{% url 'quizzes:create' %}" class="btn btn-primary">➕ Create Quiz</a>
+        <a href="{% url 'ai_engine:generate_form' %}" class="btn btn-secondary">🤖 AI Generate</a>
+    </div>
+</div>
+
+<!-- Search & Filter Bar -->
+<form class="search-bar" hx-get="{% url 'quizzes:explore' %}" hx-target="#quiz-grid" hx-swap="innerHTML"
+    hx-trigger="submit, keyup changed delay:400ms from:#search-input">
+    <div class="search-input-wrapper">
+        <span class="search-icon">🔍</span>
+        <input type="text" name="search" id="search-input" class="form-input" placeholder="Search quizzes..."
+            value="{{ search }}">
+    </div>
+    <input type="text" name="subject" class="form-input" placeholder="Subject" value="{{ subject }}"
+        style="max-width:180px">
+    <input type="text" name="tags" class="form-input" placeholder="Tags (comma sep)" value="{{ tags }}"
+        style="max-width:180px">
+    <button type="submit" class="btn btn-secondary">Filter</button>
+</form>
+
+<div id="quiz-grid">
+    {% include 'quizzes/partials/quiz_grid.html' %}
+</div>
+{% endblock %}
